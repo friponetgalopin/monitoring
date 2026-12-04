@@ -1,6 +1,6 @@
 """Verrou par code d'accès (STACK.md §8) : un seul code partagé, demandé pour tout le site.
 
-Plus long que le défaut (12 caractères au lieu de 6) : admin montre toute la machine.
+Plus long que le défaut (12 caractères au lieu de 6) : monitoring montre toute la machine.
 """
 
 import hashlib

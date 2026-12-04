@@ -1,4 +1,4 @@
-"""CLI de prod : `uv run admin serve|init|code|mesure|trafic|exemple`.
+"""CLI de prod : `uv run monitoring serve|init|code|mesure|trafic|exemple`.
 
 stack-deploy appelle `init` à chaque déploiement, systemd `serve`, les timers de stack.toml `mesure` et `trafic`.
 """
@@ -11,7 +11,7 @@ from app import acces, config, db
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="admin")
+    parser = argparse.ArgumentParser(prog="monitoring")
     sub = parser.add_subparsers(dest="cmd", required=True)
     serve = sub.add_parser("serve", help="lance le serveur")
     serve.add_argument("--host", default=config.HOST)

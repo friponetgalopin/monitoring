@@ -19,7 +19,7 @@
 {# En-tête commun des écrans : marque + navigation. #}
 {% macro entete(actif) -%}
 <header class="entete">
-  <a href="/" class="marque">admin</a>
+  <a href="/" class="marque">monitoring</a>
   <nav class="nav" aria-label="Écrans">
     <a href="/"{% if actif == "sites" %} aria-current="page"{% endif %}>Sites</a>
     <a href="/machine"{% if actif == "machine" %} aria-current="page"{% endif %}>Machine</a>

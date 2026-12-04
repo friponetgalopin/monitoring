@@ -1,4 +1,4 @@
-# PITCH — Admin
+# PITCH — Monitoring
 
 ## Auteur
 
@@ -6,7 +6,7 @@ Eliott
 
 ## Projet
 
-Admin : le tableau de bord de nos sites et du VPS, sur admin.ebgn.fr.
+Monitoring : le tableau de bord de nos sites et du VPS, sur admin.ebgn.fr.
 
 ## Problème
 

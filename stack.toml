@@ -1,7 +1,7 @@
 # Lu par stack-deploy (sur le VPS) à chaque déploiement. Tout est optionnel.
 
 [site]
-# domain = "admin.ebgn.fr"    # par défaut : <nom du dépôt>.<STACK_DOMAIN du VPS>
+domain = "admin.ebgn.fr"      # par défaut ce serait monitoring.ebgn.fr
 # aliases = ["www.exemple.fr"] # autres domaines servis par le même site (DNS à pointer vers le VPS)
 public = false                 # false : robots Disallow + en-tête noindex (outil interne)
 

@@ -82,7 +82,8 @@ scripts/init_project.py  ← initialisation du projet et mise à jour depuis le 
 mobile/                  ← seulement si app iOS/Android (Capacitor) ; seul endroit où npm existe
 ```
 
-Nom du projet `<p>` : `[a-z][a-z0-9]{1,29}`. Il sert de nom de dépôt, d'utilisateur Linux, de service, de paquet
+Nom du projet `<p>` : `[a-z][a-z0-9]{1,29}`, jamais un nom déjà pris sur le VPS (`admin`, `sudo`, `staff`, `www`… :
+refusés par `init_project.py` et stack-deploy ; `admin` donnerait même `sudo` sous Ubuntu). Il sert de nom de dépôt, d'utilisateur Linux, de service, de paquet
 et de sous-domaine (`<p>.<STACK_DOMAIN>`, `ebgn.fr` par défaut). Préfixe des variables : `<P>_` (majuscules).
 
 ## 4. Commandes
@@ -1022,12 +1023,12 @@ objet S3 : Backblaze B2, Scaleway, OVH… ; clés `RESTIC_AWS_*`), rétention 7 
 contrôle d'intégrité le dimanche. Échec → ntfy + e-mail. Sans `RESTIC_REPOSITORY` : rien (et bootstrap le signale).
 **Restaurer une fois par trimestre** sur un dossier temporaire pour vérifier (procédure dans deploy).
 
-### Trafic et surveillance : le projet `admin` (admin.ebgn.fr)
+### Trafic et surveillance : le projet `monitoring` (admin.ebgn.fr)
 
-Un projet de la stack comme les autres (dépôt `friponetgalopin/admin`), interne (`public = false`), derrière le
-verrou par code (12 caractères). Il remplace un outil d'audience et un outil de supervision. Lecture seule : aucune
+Un projet de la stack comme les autres (dépôt `friponetgalopin/monitoring`, servi sur admin.ebgn.fr), interne
+(`public = false`), derrière le verrou par code (12 caractères). Il remplace un outil d'audience et un outil de supervision. Lecture seule : aucune
 action sur les projets. stack-deploy lui donne ses droits tout seul : membre du groupe `caddy` (journaux en 640) et
-sujet ntfy de la machine recopié dans `/home/admin/env` (`ADMIN_NTFY_TOPIC`).
+sujet ntfy de la machine recopié dans `/home/monitoring/env` (`MONITORING_NTFY_TOPIC`).
 
 **Trafic** — lecture des logs Caddy (aucun script dans les sites, aucun cookie) :
 - un timer toutes les 5 min lit `/var/log/caddy/*.access.log` (JSON, une ligne par requête) depuis la dernière

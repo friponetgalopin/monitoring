@@ -1,4 +1,4 @@
-"""Données d'exemple pour le dev et les captures (`uv run admin exemple`). Jamais lancé en prod."""
+"""Données d'exemple pour le dev et les captures (`uv run monitoring exemple`). Jamais lancé en prod."""
 
 import random
 import sqlite3
@@ -6,8 +6,8 @@ from datetime import UTC, datetime, timedelta
 
 from app import config
 
-SITES = {"ebgn": 60, "iodej": 25, "admin": 3}  # vues moyennes par jour
-PAGES = {"ebgn": ["/", "/projets", "/cv"], "iodej": ["/", "/vote", "/resultats"], "admin": ["/", "/machine"]}
+SITES = {"ebgn": 60, "iodej": 25, "monitoring": 3}  # vues moyennes par jour
+PAGES = {"ebgn": ["/", "/projets", "/cv"], "iodej": ["/", "/vote", "/resultats"], "monitoring": ["/", "/machine"]}
 REFERENTS = ["", "", "", "google.com", "github.com", "linkedin.com", "news.ycombinator.com"]
 
 
@@ -38,7 +38,7 @@ def remplir(conn: sqlite3.Connection) -> None:
         for site in SITES:
             usec[site] += rnd.randint(1_000_000, 6_000_000)
             up = 0 if site == "iodej" and m < 10 else 1  # iodej vient de tomber
-            mem = {"ebgn": 92_000_000, "iodej": 118_000_000, "admin": 74_000_000}[site]
+            mem = {"ebgn": 92_000_000, "iodej": 118_000_000, "monitoring": 74_000_000}[site]
             conn.execute(
                 "INSERT OR REPLACE INTO project_sample VALUES (?, ?, ?, ?, ?)", (at, site, up, mem, usec[site])
             )

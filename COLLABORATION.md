@@ -28,7 +28,7 @@ Format d'une entrée :
   de robot ni de fragment) → table `view` (jour, site, chemin, référent, appareil, empreinte du jour) → écrans.
 - Flux des mesures : psutil + `/sys/fs/cgroup/…/system-<p>.slice/<p>@<port>.service` + GET `https://<domaine>/healthz`
   → `machine_sample` / `project_sample` → alertes (2ᵉ échec d'affilée, retour, disque ≥ 90 %) → ntfy.
-- Décision : code d'accès de 12 caractères (au lieu de 6) — admin montre toute la machine — un code de 6 était
+- Décision : code d'accès de 12 caractères (au lieu de 6) — il montre toute la machine — un code de 6 était
   le défaut. Saisie insensible à la casse, aux espaces et aux tirets.
 - Décision : lecture seule — redémarrer un projet demanderait des droits root à une app web — boutons d'action écartés.
 - Décision : un visiteur = empreinte sha256(sel du jour + IP + navigateur), le sel change chaque jour — aucune IP
@@ -36,9 +36,11 @@ Format d'une entrée :
 - Décision : droits sur le VPS donnés par stack-deploy (groupe caddy, sujet ntfy recopié) — rien à faire à la
   main en SSH — setfacl écarté (les journaux de Caddy sont créés en 600, l'ACL n'aurait pas suffi).
 - Décision : psutil ajouté (prévu par STACK.md §14).
+- Décision : projet nommé `monitoring`, servi sur admin.ebgn.fr (`domain` dans stack.toml) — le nom `admin`
+  est un groupe système d'Ubuntu qui donne sudo, stack-deploy a refusé de créer l'utilisateur — `vigie` écarté.
 - À suivre : → TODO.md
 
 ## 2026-12-04 — Création
 
-- Projet `admin` initialisé depuis friponetgalopin/boilerplate v1.3.2, domaine `admin.ebgn.fr`.
+- Projet `monitoring` initialisé depuis friponetgalopin/boilerplate v1.3.2, domaine `admin.ebgn.fr`.
 

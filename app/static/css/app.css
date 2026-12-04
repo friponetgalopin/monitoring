@@ -119,7 +119,7 @@
   .empty { padding: var(--space-5); text-align: center; color: var(--color-mute); border: 1px dashed var(--color-line); }
 }
 
-/* ——— Admin : relevés, sites, graphiques ——— */
+/* ——— Monitoring : relevés, sites, graphiques ——— */
 @layer components {
   .entete {
     display: flex; justify-content: space-between; align-items: center;

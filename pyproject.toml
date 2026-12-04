@@ -1,7 +1,7 @@
 [project]
-name = "admin"
+name = "monitoring"
 version = "0.1.0"
-description = "Admin"
+description = "Monitoring"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-admin  = "app.cli:main"     # CLI de prod : serve, init (appelée par systemd et stack-deploy)
+monitoring = "app.cli:main"     # CLI de prod : serve, init (appelée par systemd et stack-deploy)
 dev    = "app.tasks:dev"     # serveur local, rechargement auto, http://localhost:8000
 check  = "app.tasks:check"   # ruff + tests : exactement ce que lance la CI
 test   = "app.tasks:test"    # tests seuls (arguments passés à pytest)
