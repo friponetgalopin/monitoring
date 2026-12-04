@@ -16,3 +16,29 @@ Format d'une entrée :
 ```
 
 <!-- entrées -->
+
+## 2026-12-04 — Première version (Eliott, avec Claude)
+
+- Fait : trois écrans derrière un code d'accès — accueil (vues, visiteurs et état de chaque site sur 30 jours,
+  CPU/mémoire/disque de la machine), une page par site (pages, référents, appareils), une page machine (24 h).
+  Deux tâches planifiées : `mesure` chaque minute (machine, projets, disponibilité, alertes ntfy) et `trafic`
+  toutes les 5 minutes (journaux Caddy). Tables : `attempt`, `view`, `log_position`, `machine_sample`,
+  `project_sample`.
+- Flux du trafic : `/var/log/caddy/<site>.access.log` → `trafic.lire_journaux` (filtre : GET, 200, HTML, pas
+  de robot ni de fragment) → table `view` (jour, site, chemin, référent, appareil, empreinte du jour) → écrans.
+- Flux des mesures : psutil + `/sys/fs/cgroup/…/system-<p>.slice/<p>@<port>.service` + GET `https://<domaine>/healthz`
+  → `machine_sample` / `project_sample` → alertes (2ᵉ échec d'affilée, retour, disque ≥ 90 %) → ntfy.
+- Décision : code d'accès de 12 caractères (au lieu de 6) — admin montre toute la machine — un code de 6 était
+  le défaut. Saisie insensible à la casse, aux espaces et aux tirets.
+- Décision : lecture seule — redémarrer un projet demanderait des droits root à une app web — boutons d'action écartés.
+- Décision : un visiteur = empreinte sha256(sel du jour + IP + navigateur), le sel change chaque jour — aucune IP
+  gardée, pas de suivi d'un jour à l'autre — compter des visiteurs sur 30 jours écarté (impossible sans IP).
+- Décision : droits sur le VPS donnés par stack-deploy (groupe caddy, sujet ntfy recopié) — rien à faire à la
+  main en SSH — setfacl écarté (les journaux de Caddy sont créés en 600, l'ACL n'aurait pas suffi).
+- Décision : psutil ajouté (prévu par STACK.md §14).
+- À suivre : → TODO.md
+
+## 2026-12-04 — Création
+
+- Projet `admin` initialisé depuis friponetgalopin/boilerplate v1.3.2, domaine `admin.ebgn.fr`.
+

@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, db
+from app import acces, config, db
 from app.main import app
 
 
@@ -11,6 +11,9 @@ def data_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.sqlite3")
     db.init()
+    c = db.connect()
+    acces.preparer(c)
+    c.close()
     return tmp_path
 
 
@@ -25,3 +28,10 @@ def conn(data_dir):
     c = db.connect()
     yield c
     c.close()
+
+
+@pytest.fixture
+def entre(client, conn):
+    """Client qui a déjà saisi le code d'accès (cookie posé)."""
+    client.cookies.set(acces.COOKIE, acces.jeton(conn))
+    return client

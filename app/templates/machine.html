@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macros.html" import entete, etat %}
+{% block title %}Machine — {{ config.TITLE }}{% endblock %}
+{% block body %}
+<main class="page stack-l">
+  {{ entete("machine") }}
+  <h1 class="visually-hidden">Machine</h1>
+
+  {% if mesure %}
+  <section class="stack-m">
+    {% for cle, nom in (("cpu", "CPU"), ("mem", "Mémoire"), ("disk", "Disque")) %}
+    <div class="mesure{% if cle == 'disk' and mesure.disk >= 90 %} is-alerte{% endif %}">
+      <p class="releve"><span class="releve-nom">{{ nom }}</span><span class="releve-val">{{ mesure[cle]|round|int }}&nbsp;%</span></p>
+      <svg class="courbe" viewBox="0 0 300 48" preserveAspectRatio="none" role="img" aria-label="{{ nom }} sur 24 heures, de 0 à 100 %">
+        <line x1="0" y1="0" x2="300" y2="0"/><line x1="0" y1="48" x2="300" y2="48"/>
+        <polyline points="{{ courbes[cle] }}"/>
+      </svg>
+    </div>
+    {% endfor %}
+    <p class="small muted">24 dernières heures, mesuré à {{ mesure.at|heure }}. Réseau :
+      <span class="tabular">{{ reseau[0]|octets }}</span> reçus, <span class="tabular">{{ reseau[1]|octets }}</span> envoyés.</p>
+  </section>
+
+  <section class="stack-s">
+    <h2 class="titre-bloc">Projets</h2>
+    <table class="tableau">
+      <thead><tr><th scope="col">Projet</th><th scope="col">CPU</th><th scope="col">Mémoire</th></tr></thead>
+      <tbody>
+        {% for nom, e in projets %}
+        <tr>
+          <th scope="row"><a href="/site/{{ nom }}">{{ etat(e) }}{{ nom }}</a></th>
+          <td class="tabular">{{ ("%.1f"|format(e.cpu))|replace(".", ",") if e.cpu is not none else "—" }}{% if e.cpu is not none %}&nbsp;%{% endif %}</td>
+          <td class="tabular">{{ e.mem|octets }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% else %}
+  <p class="empty">Pas encore de mesure. La première arrive dans la minute qui suit le déploiement.</p>
+  {% endif %}
+</main>
+{% endblock %}

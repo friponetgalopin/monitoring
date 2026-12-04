@@ -1005,7 +1005,7 @@ l'organisation, puis Run workflow « vps ». Sécurité de base : connexion SSH 
 `stack-notify [-p low|default|high] [--email] "titre" "message"` :
 - **ntfy** (notification sur le téléphone, app ntfy, abonnement au sujet `NTFY_TOPIC`) : ce qui demande d'agir
   vite — déploiement raté (high), site injoignable, disque > 90 %, déploiement réussi (low, silencieux).
-- **e-mail en plus** (`--email`) : ce qui est grave ou à garder — sauvegarde ratée, résumé hebdomadaire de stats.
+- **e-mail en plus** (`--email`) : ce qui est grave ou à garder — sauvegarde ratée, déploiement raté.
 - Sujet ntfy : long et aléatoire (`openssl rand -hex 16`), c'est le seul secret ; serveur `https://ntfy.sh` par
   défaut (`NTFY_URL` pour un serveur à soi).
 - E-mail : n'importe quel SMTP transactionnel (`SMTP_*`, `ALERT_EMAIL`). Sans configuration, la commande ne fait
@@ -1022,32 +1022,33 @@ objet S3 : Backblaze B2, Scaleway, OVH… ; clés `RESTIC_AWS_*`), rétention 7 
 contrôle d'intégrité le dimanche. Échec → ntfy + e-mail. Sans `RESTIC_REPOSITORY` : rien (et bootstrap le signale).
 **Restaurer une fois par trimestre** sur un dossier temporaire pour vérifier (procédure dans deploy).
 
-### Trafic et surveillance : le projet `stats` (stats.ebgn.fr)
+### Trafic et surveillance : le projet `admin` (admin.ebgn.fr)
 
-Un projet de la stack comme les autres (créé avec §17), interne (`public = false`), protégé par
-code. Il remplace un outil d'audience et un outil de supervision.
+Un projet de la stack comme les autres (dépôt `friponetgalopin/admin`), interne (`public = false`), derrière le
+verrou par code (12 caractères). Il remplace un outil d'audience et un outil de supervision. Lecture seule : aucune
+action sur les projets. stack-deploy lui donne ses droits tout seul : membre du groupe `caddy` (journaux en 640) et
+sujet ntfy de la machine recopié dans `/home/admin/env` (`ADMIN_NTFY_TOPIC`).
 
 **Trafic** — lecture des logs Caddy (aucun script dans les sites, aucun cookie) :
 - un timer toutes les 5 min lit `/var/log/caddy/*.access.log` (JSON, une ligne par requête) depuis la dernière
   position connue (par fichier : inode + offset) et range dans SQLite : jour, site, chemin, référent (domaine
-  seulement), type d'appareil (mobile/ordinateur d'après le User-Agent), pays si disponible ;
-- ne compte que les `GET` de pages HTML en 200 (pas `/static`, `/healthz`, `/api`) ; robots écartés par une
-  liste de signatures (bot, crawl, spider, preview, monitor, curl, python…) ;
+  seulement), type d'appareil (mobile/ordinateur d'après le User-Agent) ;
+- ne compte que les `GET` de pages HTML en 200 (pas `/static`, `/healthz`, `/api`, ni les fragments HTMX) ;
+  robots écartés par une liste de signatures (bot, crawl, spider, preview, monitor, curl, python…) ;
 - visiteurs uniques : empreinte `sha256(sel du jour + IP + User-Agent)` tronquée, sel régénéré chaque jour ;
-  **l'IP n'est jamais stockée** ; Caddy efface ses logs bruts après 7 jours ;
-- droit de lecture des logs pour l'utilisateur stats : `setfacl -m u:stats:rx /var/log/caddy && setfacl -d -m
-  u:stats:r /var/log/caddy` (une fois, en root).
+  **l'IP n'est jamais stockée** ; Caddy efface ses logs bruts après 7 jours ; pages vues gardées 400 jours.
 
 **Machine** — `psutil` + cgroups systemd, chaque minute (timer) :
 - CPU, mémoire, disque, réseau du VPS ;
-- par projet : mémoire (`/sys/fs/cgroup/system.slice/<p>@<port>.service/memory.current`) et CPU (`cpu.stat`,
-  différence de `usage_usec`) de chaque instance listée dans `/etc/stack/ports` ;
-- disponibilité : `GET https://<domaine>/healthz` de chaque projet ; deux échecs consécutifs → alerte ntfy ;
-- rétention : mesures à la minute 7 jours, puis moyennes horaires 1 an.
+- par projet : mémoire (`/sys/fs/cgroup/system.slice/system-<p>.slice/<p>@<port>.service/memory.current`) et CPU
+  (`cpu.stat`, différence de `usage_usec`) des deux instances de chaque projet de `/etc/stack/ports` ;
+- disponibilité : `GET https://<domaine>/healthz` de chaque projet (domaine lu dans son site Caddy) ; deux échecs
+  d'affilée → alerte ntfy, puis une autre au retour ; disque ≥ 90 % → alerte ;
+- rétention : mesures à la minute 7 jours.
 
 **Écrans** : accueil = vues et visiteurs des 30 derniers jours par site + état de chaque projet (vert/rouge,
-CPU, mémoire) ; une page par site (pages, référents, appareils) ; une page machine. Graphiques en **SVG rendu
-par le serveur** (aucune lib JS). Résumé hebdomadaire par e-mail (timer du lundi).
+mémoire) ; une page par site (pages, référents, appareils) ; une page machine (24 h). Graphiques en **SVG rendu
+par le serveur** (aucune lib JS).
 
 ### Journaux et commandes utiles (SSH root)
 

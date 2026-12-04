@@ -10,9 +10,16 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Prototype en cours (jusqu'au critère « Fini quand » de PITCH.md)
 
-- [ ] [S] Remplir PITCH.md et initialiser le projet (STACK.md §17)
-- [ ] [S] Plan de design (couleurs, polices, mise en page) et écran de référence
+- [x] [S] Remplir PITCH.md et initialiser le projet (STACK.md §17)
+- [x] [M] Trois écrans (accueil, site, machine), verrou par code, tâches `mesure` et `trafic`, alertes ntfy
+- [ ] [XS] Vérifier en ligne : trafic de la veille visible, alerte reçue en coupant un site (critère « Fini quand »)
 
 ## Améliorations
 
+- [ ] [S] Lire la fin de l'ancien journal quand Caddy le renouvelle (50 Mo) — raccourci dans trafic.py
+- [ ] [S] Moyennes horaires sur un an pour la machine (aujourd'hui : 7 jours à la minute)
+
 ## Pistes long terme
+
+- [ ] [M] Surveillance externe (workflow GitHub planifié) : prévenir même si le VPS entier est en panne
+- [ ] [S] Résumé hebdomadaire par e-mail

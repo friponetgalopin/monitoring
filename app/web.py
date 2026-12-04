@@ -1,7 +1,7 @@
 """Gabarits Jinja, assets versionnés, filtres d'affichage."""
 
 import hashlib
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from functools import cache
 from pathlib import Path
 
@@ -38,8 +38,27 @@ def date_fr(value: date | datetime | str) -> str:
     return f"{JOURS[d.weekday()].capitalize()} {d.day} {MOIS[d.month - 1]}"
 
 
+def nombre(n: int) -> str:
+    """1 204 : espace fine insécable entre les milliers."""
+    return f"{n:,}".replace(",", "\u202f")
+
+
+def octets(n: int | None) -> str:
+    if n is None:
+        return "—"
+    for unite, taille in (("Go", 1e9), ("Mo", 1e6), ("ko", 1e3)):
+        if n >= taille:
+            return f"{n / taille:.1f}".replace(".", ",").removesuffix(",0") + f"\u00a0{unite}"
+    return f"{n}\u00a0o"
+
+
+def heure(at_utc: str) -> str:
+    """Horodatage UTC de la base (« 2026-12-04 13:05:00 ») → « 14:05 », heure de Paris."""
+    return datetime.fromisoformat(at_utc).replace(tzinfo=UTC).astimezone(config.TZ).strftime("%H:%M")
+
+
 templates.env.globals.update(static=static, config=config)
-templates.env.filters["date_fr"] = date_fr
+templates.env.filters.update(date_fr=date_fr, nombre=nombre, octets=octets, heure=heure)
 
 
 def is_htmx(request: Request) -> bool:

@@ -1,12 +1,38 @@
 {% extends "base.html" %}
+{% from "macros.html" import entete, etat, barres %}
 {% block body %}
 <main class="page stack-l">
-  <header class="cluster spread">
-    <p class="strong">{{ config.TITLE }}</p>
-  </header>
-  <section class="stack-s">
-    <h1>{{ config.TITLE }}</h1>
-    <p class="muted">Projet créé avec la stack ebgn. Remplace cette page par le premier écran de la fiche projet.</p>
-  </section>
+  {{ entete("sites") }}
+  <h1 class="visually-hidden">Sites</h1>
+
+  {% if mesure %}
+  <a href="/machine" class="releves" aria-label="La machine, mesurée à {{ mesure.at|heure }}">
+    <span class="releve"><span class="releve-nom">CPU</span><span class="releve-val">{{ mesure.cpu|round|int }}&nbsp;%</span></span>
+    <span class="releve"><span class="releve-nom">Mémoire</span><span class="releve-val">{{ mesure.mem|round|int }}&nbsp;%</span></span>
+    <span class="releve{% if mesure.disk >= 90 %} is-alerte{% endif %}"><span class="releve-nom">Disque</span><span class="releve-val">{{ mesure.disk|round|int }}&nbsp;%</span></span>
+  </a>
+  {% endif %}
+
+  {% if sites %}
+  <ul class="sites">
+    {% for s in sites %}
+    <li class="site stack-s">
+      <a href="/site/{{ s.nom }}" class="site-lien">
+        <span class="site-nom">{{ etat(s.etat) }}{{ s.nom }}</span>
+        <span class="site-vues"><span class="tabular">{{ s.totaux.vues|nombre }}</span> vues en 30 jours</span>
+      </a>
+      {{ barres(s.barres, 48, "Vues par jour, 30 derniers jours") }}
+      <dl class="chiffres">
+        <div><dt>Hier</dt><dd class="tabular">{{ s.hier|nombre }}</dd></div>
+        <div><dt>Visiteurs</dt><dd class="tabular">{{ s.totaux.visiteurs|nombre }}</dd></div>
+        <div><dt>Mémoire</dt><dd class="tabular">{{ (s.etat.mem if s.etat else none)|octets }}</dd></div>
+      </dl>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Aucun site pour l'instant. Ils apparaissent ici dès la première mesure (chaque minute) ou la
+    première lecture des journaux (toutes les 5 minutes).</p>
+  {% endif %}
 </main>
 {% endblock %}

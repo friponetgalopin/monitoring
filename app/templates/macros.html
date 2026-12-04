@@ -15,3 +15,44 @@
   <span>{{ label }}</span><span class="htmx-indicator spinner" aria-hidden="true"></span>
 </button>
 {%- endmacro %}
+
+{# En-tête commun des écrans : marque + navigation. #}
+{% macro entete(actif) -%}
+<header class="entete">
+  <a href="/" class="marque">admin</a>
+  <nav class="nav" aria-label="Écrans">
+    <a href="/"{% if actif == "sites" %} aria-current="page"{% endif %}>Sites</a>
+    <a href="/machine"{% if actif == "machine" %} aria-current="page"{% endif %}>Machine</a>
+  </nav>
+</header>
+{%- endmacro %}
+
+{# Pastille d'état d'un projet : pleine verte, pleine carmin, ou vide si jamais mesuré. #}
+{% macro etat(e) -%}
+{% if e is none %}<span class="point" role="img" aria-label="état inconnu"></span>
+{%- elif e.up %}<span class="point is-ok" role="img" aria-label="en ligne"></span>
+{%- else %}<span class="point is-ko" role="img" aria-label="ne répond pas"></span>{% endif %}
+{%- endmacro %}
+
+{# Barres SVG (graphes.barres) ; la dernière, aujourd'hui, en accent. #}
+{% macro barres(liste, hauteur, label) -%}
+<svg class="barres" viewBox="0 0 300 {{ hauteur }}" preserveAspectRatio="none" role="img" aria-label="{{ label }}">
+  {%- for b in liste %}<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}"{% if loop.last %} class="aujourdhui"{% endif %}/>{% endfor -%}
+</svg>
+{%- endmacro %}
+
+{# Liste « libellé — nombre », avec une barre proportionnelle sous le libellé. #}
+{% macro classement(titre, lignes, vide) -%}
+<section class="stack-s">
+  <h2 class="titre-bloc">{{ titre }}</h2>
+  {% if lignes %}
+  {% set maxi = lignes[0][1] %}
+  <ol class="classement">
+    {% for cle, n in lignes %}
+    <li><span class="classement-cle">{{ cle }}</span><span class="tabular">{{ n|nombre }}</span>
+      <meter min="0" max="{{ maxi }}" value="{{ n }}" aria-hidden="true"></meter></li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="muted small">{{ vide }}</p>{% endif %}
+</section>
+{%- endmacro %}

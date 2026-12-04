@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "macros.html" import entete, etat, barres, classement %}
+{% block title %}{{ nom }} — {{ config.TITLE }}{% endblock %}
+{% block body %}
+<main class="page stack-l">
+  {{ entete("sites") }}
+
+  <section class="stack-s">
+    <h1 class="titre-site">{{ etat(statut) }}{{ nom }}</h1>
+    <p class="muted small">
+      {% if domaine %}<a href="https://{{ domaine }}">{{ domaine }}</a>{% endif %}
+      {% if statut %}{{ "en ligne" if statut.up else "ne répond pas" }} à {{ statut.at|heure }}{% endif %}
+    </p>
+  </section>
+
+  <section class="stack-s graphe-grand">
+    <p class="total"><span class="tabular">{{ totaux.vues|nombre }}</span> vues
+      <span class="muted">et</span> <span class="tabular">{{ totaux.visiteurs|nombre }}</span> visiteurs en 30 jours</p>
+    {{ barres(graphe, 96, "Vues par jour, 30 derniers jours") }}
+    <p class="axe small muted"><span>{{ par_jour[0][0]|date_fr }}</span><span>Aujourd'hui, <span class="tabular">{{ par_jour[-1][1]|nombre }}</span></span></p>
+  </section>
+
+  <div class="colonnes">
+    {{ classement("Pages", pages, "Aucune page vue en 30 jours.") }}
+    {{ classement("Viennent de", referents, "Personne n'est arrivé par un lien d'un autre site.") }}
+    {{ classement("Appareils", appareils, "Aucune visite en 30 jours.") }}
+  </div>
+
+  <p class="small muted">Un visiteur est compté une fois par jour. Les robots et les fichiers ne comptent pas ;
+    aucune IP n'est gardée.</p>
+</main>
+{% endblock %}

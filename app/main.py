@@ -1,15 +1,16 @@
 """Application : montages, en-têtes de sécurité et de cache, santé, robots, PWA."""
 
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
+from urllib.parse import urlencode
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import config, db
+from app import acces, config, db
 from app.routes import public
 from app.web import STATIC, is_htmx, render
 
@@ -35,14 +36,36 @@ CSP = "; ".join(
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     db.init()
+    with closing(db.connect()) as conn:
+        acces.preparer(conn)
     yield
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(acces.router)
 app.include_router(public.router)
 
 
+@app.middleware("http")
+async def verrou(request: Request, call_next):
+    """Tout le site exige le cookie du code d'accès, sauf la page du code, la santé et /static (STACK.md §8)."""
+    path = request.url.path
+    if acces.ouvert(path):
+        return await call_next(request)
+    with closing(db.connect()) as conn:
+        ok = acces.autorise(conn, request.cookies.get(acces.COOKIE))
+    if ok:
+        return await call_next(request)
+    if is_htmx(request):
+        return Response(headers={"HX-Redirect": "/code"})
+    if path.startswith("/api/"):
+        return JSONResponse({"detail": "Code d'accès requis"}, status_code=401)
+    suite = path + (f"?{request.url.query}" if request.url.query else "")
+    return RedirectResponse(f"/code?{urlencode({'next': suite})}", status_code=303)
+
+
+# Déclaré après le verrou, donc exécuté avant lui : ses en-têtes s'appliquent aussi aux redirections du verrou.
 @app.middleware("http")
 async def headers(request: Request, call_next):
     response = await call_next(request)
@@ -112,8 +135,8 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#fbfbf9",
-        "theme_color": "#fbfbf9",
+        "background_color": "#f3f2ec",
+        "theme_color": "#f3f2ec",
         "icons": icons,
     }
     return JSONResponse(data, media_type="application/manifest+json")

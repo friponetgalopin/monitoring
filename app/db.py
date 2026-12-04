@@ -11,6 +11,52 @@ CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+-- Essais ratés du code d'accès, pour bloquer une IP 15 min après 5 échecs.
+CREATE TABLE IF NOT EXISTS attempt (
+    ip TEXT NOT NULL,
+    at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS attempt_ip ON attempt(ip, at);
+
+-- Une ligne par page vue, tirée des journaux Caddy. Jamais d'IP : visitor est une empreinte salée du jour.
+CREATE TABLE IF NOT EXISTS view (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    day      TEXT NOT NULL,
+    site     TEXT NOT NULL,
+    path     TEXT NOT NULL,
+    referrer TEXT NOT NULL DEFAULT '',
+    device   TEXT NOT NULL,
+    visitor  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS view_site_day ON view(site, day);
+
+-- Où on s'est arrêté dans chaque journal (un nouvel inode = fichier renouvelé, on repart de 0).
+CREATE TABLE IF NOT EXISTS log_position (
+    file   TEXT PRIMARY KEY,
+    inode  INTEGER NOT NULL,
+    offset INTEGER NOT NULL
+);
+
+-- Mesures de la machine, chaque minute (UTC). net_* : octets cumulés depuis le démarrage du VPS.
+CREATE TABLE IF NOT EXISTS machine_sample (
+    at     TEXT PRIMARY KEY,
+    cpu    REAL NOT NULL,
+    mem    REAL NOT NULL,
+    disk   REAL NOT NULL,
+    net_rx INTEGER NOT NULL,
+    net_tx INTEGER NOT NULL
+);
+
+-- Mesures de chaque projet, chaque minute. cpu_usec : temps CPU cumulé de ses instances (cgroups).
+CREATE TABLE IF NOT EXISTS project_sample (
+    at       TEXT NOT NULL,
+    project  TEXT NOT NULL,
+    up       INTEGER NOT NULL,
+    mem      INTEGER,
+    cpu_usec INTEGER,
+    PRIMARY KEY (project, at)
+);
 """
 
 
