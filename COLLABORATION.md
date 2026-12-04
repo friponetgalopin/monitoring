@@ -17,6 +17,14 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-04 — Mise en ligne et incident Caddy (Eliott, avec Claude)
+
+- Fait : en ligne sur https://admin.ebgn.fr (ports 8030/8031, timers `mesure` et `trafic`).
+- Incident : tous les sites coupés environ 2 minutes (16:12 → 16:14). `caddy validate`, lancé en root par
+  stack-deploy, avait créé le journal de monitoring au nom de root ; le workflow vps a ensuite redémarré Caddy,
+  qui n'a pas pu ouvrir ce fichier et s'est arrêté. Corrigé dans le boilerplate v1.4.3 : les journaux sont rendus
+  à caddy juste après la validation, et stack-deploy relance un Caddy arrêté (reload-or-restart).
+
 ## 2026-12-04 — Première version (Eliott, avec Claude)
 
 - Fait : trois écrans derrière un code d'accès — accueil (vues, visiteurs et état de chaque site sur 30 jours,
